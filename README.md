@@ -46,3 +46,77 @@ type Track {
 - Descriptions in SDL are contained either in a set of double quotes ("single line description"), or contained by triple double quotes ("""a multi-line description""").
 - A schema's Query type defines the entrypoints to the API, and limits the types of data that can be queried.
 - Sandbox is a special mode of GraphOS Studio that lets you browse and test out a GraphQL API.
+
+## Apollo Client
+
+To help prepare all of our queries for this journey to the server, we're going to use Apollo Client. Apollo Client is a library that helps us make requests and manage data in our frontend applications using GraphQL. It comes with a powerful cache and state management capabilities that make it a natural partner for our React app!
+
+## Play with AC3 (Apollo Client 3)
+
+We first need to install two packages: `graphql` and `@apollo/client`.
+
+- `graphql` provides the core logic for parsing GraphQL queries.
+- `@apollo/client` contains pretty much everything we need to build our client, including an in-memory cache, local state management, and error handling.
+
+```bash
+# In the root of your project, run the following command:
+npm install graphql @apollo/client@3
+```
+
+### Key takeaways
+
+- The journey of a GraphQL query starts when a client app prepares a query and sends it to the server in an HTTP POST or GET request.
+- The GraphQL server's job is to parse, validate, and fulfill the queries it receives.
+- The GraphQL server uses data sources and resolvers to resolve requests and return data to the client.
+- Apollo Client is a state-management library that helps us make requests and manage data with GraphQL.
+
+## Generating types
+
+On initial setup our frontend don't know anything about the schema that our graphql server is using. As we see we have schema for `Author` and `Track` and what contains inside them. We can do this by writing manually each of the types but what if in future some new fileds added we have to manually update the schema.
+
+Instead, we can look to the GraphQL API's schema as the "single source of truth" for all of the types we could possibly query on the frontend. An easy way to do this, and to keep our frontend's type definitions consistent with the backend, is to use a GraphQL Code Generator.
+
+`@graphql-codegen/cli` is one such tool that can read in a GraphQL schema, compare it against the queries we're asking our frontend code to run, and generate all of the types that we'll need to use on the frontend.
+
+## Codegen: an overview
+
+- First, we'll install our packages and set up a `generate` command to launch the Code Generator.
+- Next, we'll create a configuration file that guides the codegen process. At its most basic, this specifies the path to the GraphQL schema, the files in our frontend app it should inspect for GraphQL operations, and where to output the necessary TypeScript types.
+- We'll run our codegen command.
+- Finally, we'll check out the types it generated for us!
+
+```bash
+npm install -D @graphql-codegen/cli @graphql-codegen/client-preset
+```
+
+### Key takeaways
+
+- We can use the GraphQL Code Generator to read the types and fields from a schema, and generate the corresponding TypeScript types.
+- We use the `codegen.ts` file to tell the GraphQL Code Generator where our GraphQL API is running, where we want our generated types to be stored, and which plugins to use.
+
+## Defining a Query
+
+```ts
+// consider the SPACECATS query:
+const SPACECATS = gql`
+  query ListSpaceCats {
+    spaceCats {
+      name
+      age
+      missions {
+        name
+        description
+      }
+    }
+  }
+`;
+// define your useQuery hook for the SPACECATS query here
+const { data, loading, error } = useQuery(SPACECATS);
+```
+
+### Key takeaways
+
+- The `useQuery` hook is the primary API for executing queries in a React application.
+- The `useQuery` hook returns an object that contains loading, error, and data properties that we can use to determine the elements in our UI.
+
+## Arguments
