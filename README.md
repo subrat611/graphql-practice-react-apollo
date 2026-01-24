@@ -153,3 +153,75 @@ const { loading, error, data } = useQuery(GET_SPACECAT, {
 
 - The useQuery hook takes an optional second argument, an options object where we can define an object of variables.
 - The Apollo Client stores query results in its cache, which allows for faster content loading.
+
+## Introducing Mutations
+
+```ts
+mutation IncrementTrackViews($incrementTrackViewsId: ID!) {
+  incrementTrackViews(id: $incrementTrackViewsId) {
+    code
+    success
+    message
+    track {
+      id
+      numberOfViews
+    }
+  }
+}
+```
+
+```ts
+import { useMutation } from "@apollo/client";
+import { gql } from "./__generated__/index";
+
+const ASSIGN_SPACESHIP_MUTATION = gql(`
+  mutation AssignSpaceshipToMissionMutation($spaceshipId: ID!, $missionId: ID!) {
+    assignSpaceship(spaceshipId: $spaceshipId, missionId: $missionId) {
+      code
+      success
+      message
+      spaceship {
+        name
+      }
+      mission {
+        codename
+      }
+    }
+  }
+`);
+
+// variables
+const spaceshipId = "ROCKET_X";
+const missionId = "M0007";
+
+// build the useMutation hook here
+const [assignSpaceship, { loading, error, data }] = useMutation(
+  ASSIGN_SPACESHIP_MUTATION,
+  {
+    variables: {
+      spaceshipId,
+      missionId,
+    },
+  },
+);
+```
+
+- Mutations are write-operations that let us change data.
+- Like the Query type, the Mutation type acts as an entrypoint to our schema.
+
+Did you see that? The page loaded instantly with all the track data, then after a brief moment, the number of views changed from 2 to 3! And we see the console log we set up earlier pop up here. That means our mutation was completed after the page was loaded. So how were we seeing everything on the page with no errors before? And how did it update on this page even though we ran the mutation on the previous page?
+
+That's thanks to the Apollo Client cache!
+
+When we used the useQuery hook with variables, we saw how fast our track was shown on the page if we had already clicked on it before. That was because it was loaded from the cache, which means we didn't send unnecessary queries to our GraphQL API.
+
+Similarly, we're still getting our page loaded from cache while our mutation is sent off to our API. Once it returns successfully, we get back our updated value for numberOfViews. Apollo Client is doing the work behind the scenes to look at the id of this track, search for it in the cache, and update its numberOfViews field. When the cache updates, so does the UI. Thanks Apollo Client!
+
+Q: How do we see the number of views for a track update while we're on the page?
+Ans: The value is first loaded from cache, then updates when the mutation response comes back successfully
+
+### Key takeaways
+
+- The `useMutation` hook accepts a mutation operation as its first parameter, and an options object with a variables key as its second parameter.
+- The `useMutation` hook does not execute the mutation automatically; instead, it returns an array. This array contains a mutate function, which we can call at a time of our choosing, as well as an object containing loading, error, and data properties.
+- The Apollo Client cache loads data that has already been fetched from the cache, leading to faster load time on the page and fewer unnecessary network calls!
