@@ -120,3 +120,36 @@ const { data, loading, error } = useQuery(SPACECATS);
 - The `useQuery` hook returns an object that contains loading, error, and data properties that we can use to determine the elements in our UI.
 
 ## Arguments
+
+### Key takeaways
+
+- A GraphQL argument is a value we provide for a particular field in a query.
+- On the backend, the GraphQL server can use arguments to help determine how to populate data for a field.
+- We use the `$` symbol to denote a variable in GraphQL.
+- With variables, we can pass argument values dynamically from the client-side.
+
+## The useQuery hook with variables
+
+```ts
+import { gql } from "./__generated__/index";
+import { useQuery } from "@apollo/client";
+
+const GET_SPACECAT = gql(`
+    query getSpacecat($spaceCatId: ID!) {
+      spacecat(id: $spaceCatId) {
+        name
+      }
+    }
+  `);
+
+const spaceCatId = "kitty-1";
+
+const { loading, error, data } = useQuery(GET_SPACECAT, {
+  variables: { spaceCatId },
+});
+```
+
+### Key takeaways
+
+- The useQuery hook takes an optional second argument, an options object where we can define an object of variables.
+- The Apollo Client stores query results in its cache, which allows for faster content loading.
